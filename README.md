@@ -1,16 +1,35 @@
-# My Portfolio
+# Portfolio — @magerowskiy
 
-👋 Привіт! 
-Я, Олександр, а це моє портфоліо на GitHub.
+Портфоліо Олександра: мобільні застосунки, вебсайти й технічний стек. Сайт підтримує українську та англійську мови, скляні папки з кейсами, інтерактивні картки компетенцій та анімований натовп.
 
-Тут зібрані мої проекти, експерименти та нотатки. Мета портфоліо — показати мої навички в розробці, роботі з технологіями та веденні документації.
+## Запуск сайту
 
-## Структура портфоліо
+Потрібен Node.js ≥20.9.0 та npm.
 
-- **/projects** — готові або в процесі розробки проекти
-- **/paths** — навчальні доріжки (learning paths) або пет-проекти для відпрацювання конкретних технологій
-- **/docs** — документація, конспекти, туторіали
-- **/snippets** — невеликі шматки коду, цікаві приклади
+```bash
+cd website
+npm ci
+npm run dev
+```
+
+Відкрити [localhost:3000](http://localhost:3000). Використовуйте штатний Turbopack: Tailwind налаштований через `@tailwindcss/turbopack`.
+
+## Проєкти
+
+- **MedNow** — [medicalnow.app](https://medicalnow.app).
+- **Film & Production** — [polygon.film](https://polygon.film), [iqproduction.film](https://iqproduction.film), [rikki-tikki-tavi.studio](https://rikki-tikki-tavi.studio).
+- **Cretox Thermal** — [cretoxtermal.eu](https://cretoxtermal.eu).
+- **Shelter** — застосунки для [@shelter_bc](https://www.instagram.com/shelter_bc/); архівний кейс, заклад закрився.
+
+## Структура
+
+- `website/` — застосунок Next.js: код, ресурси й тести.
+- `Project/` — нотатки про проєкти.
+- `Docs/` — документація.
+- `Snippets/` — приклади коду.
+- `paths/` — навчальні матеріали.
+
+Команди перевірки, кешування, налаштування безпеки та production-запуск описані в [website/README.md](website/README.md).
 
 ## 👤 Профіль
 
