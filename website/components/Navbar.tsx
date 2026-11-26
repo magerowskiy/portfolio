@@ -56,7 +56,7 @@ export function Navbar({ locale, t, onLocaleToggle }: NavbarProps) {
           href="#"
           className="text-[#eef0f5] font-medium text-sm tracking-tight hover:text-white transition-colors duration-150"
         >
-          <span className="text-[#7a8296]">@</span>oleksandr
+          <span className="text-[#7a8296]">@</span>magerowskiy
         </a>
 
         {/* Navigation links */}

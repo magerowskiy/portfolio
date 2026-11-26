@@ -14,107 +14,76 @@ export type Project = {
   description: { ua: string; en: string };
   longDescription: { ua: string; en: string };
   technologies: string[];
-  preview: PreviewKind;
-  link?: string;
-  appStore?: string;
-  playStore?: string;
+  links: { label: string; href: string }[];
 };
 
 export const projects: Project[] = [
   {
-    id: "mobile-app",
+    id: "mednow",
     index: "01",
-    title: "Mobile App",
-    category: { ua: "Кросплатформа", en: "Cross-platform" },
+    title: "MedNow",
+    category: { ua: "Медичний застосунок", en: "Medical app" },
     description: {
-      ua: "Мобільний застосунок з реальним часом та відео-дзвінками",
-      en: "Real-time mobile app with live video calling",
+      ua: "Медичний застосунок MedNow.",
+      en: "MedNow medical application.",
     },
     longDescription: {
-      ua: "Повнофункціональний мобільний застосунок на Flutter з WebSockets, Firebase та відео-дзвінками через Agora. Опублікований в App Store та Google Play.",
-      en: "Full-featured Flutter mobile app with WebSockets, Firebase and Agora video calls. Published on App Store and Google Play.",
+      ua: "MedNow — медичний застосунок. Мобільний і вебпродукт на Flutter із Firebase. Сайт проєкту — medicalnow.app.",
+      en: "MedNow is a medical application. A mobile and web product built with Flutter and Firebase. Project website: medicalnow.app.",
     },
-    technologies: ["Flutter", "Dart", "Firebase", "Agora", "WebSockets"],
-    preview: "mobile",
+    technologies: ["Flutter", "Dart", "Firebase"],
+    links: [{ label: "medicalnow.app", href: "https://medicalnow.app/landing" }],
   },
   {
-    id: "web-platform",
+    id: "film-websites",
     index: "02",
-    title: "Web Platform",
-    category: { ua: "Бекенд", en: "Backend" },
+    title: "Film & Production",
+    category: { ua: "Сайти для кіно", en: "Film websites" },
     description: {
-      ua: "Серверна платформа з REST API та деплоєм на Railway",
-      en: "Backend platform with REST API, deployed on Railway",
+      ua: "Три сайти для режисера й продюсера: Polygon, IQ Production та Rikki-Tikki-Tavi.",
+      en: "Three websites for a director and producer: Polygon, IQ Production, and Rikki-Tikki-Tavi.",
     },
     longDescription: {
-      ua: "Серверна частина з REST API, JWT-автентифікацією, базою даних та CI/CD через Railway. Стабільна робота з тисячами одночасних WebSocket-з'єднань.",
-      en: "Backend service with REST API, JWT auth, database and CI/CD via Railway. Handles thousands of concurrent WebSocket connections.",
+      ua: "Сайти для режисера й продюсера: polygon.film, iqproduction.film та rikki-tikki-tavi.studio. Три окремі ресурси для представлення кінопроєктів і творчої роботи.",
+      en: "Websites for a director and producer: polygon.film, iqproduction.film, and rikki-tikki-tavi.studio. Three individual sites presenting film projects and creative work.",
     },
-    technologies: ["Node.js", "JavaScript", "Railway", "Docker", "Firebase"],
-    preview: "backend",
+    technologies: ["Next.js", "React", "Firebase", "GSAP", "Framer Motion"],
+    links: [
+      { label: "polygon.film", href: "https://polygon.film" },
+      { label: "iqproduction.film", href: "https://iqproduction.film" },
+      { label: "rikki-tikki-tavi.studio", href: "https://rikki-tikki-tavi.studio" },
+    ],
   },
   {
-    id: "ios-app",
+    id: "cretox-thermal",
     index: "03",
-    title: "iOS App",
-    category: { ua: "Нативний iOS", en: "Native iOS" },
+    title: "Cretox Thermal",
+    category: { ua: "Корпоративний сайт", en: "Company website" },
     description: {
-      ua: "Нативний iOS застосунок на SwiftUI з інтерфейсом у Figma",
-      en: "Native iOS app in SwiftUI, crafted in Figma",
+      ua: "Сайт виробника вогнетривких і теплоізоляційних матеріалів Cretox Thermal.",
+      en: "A website for Cretox Thermal, a refractory and thermal insulation manufacturer.",
     },
     longDescription: {
-      ua: "Нативний застосунок з продуманою навігацією та анімаціями, спроектований у Figma. Пройшов App Store Review та використовується реальними користувачами.",
-      en: "Native app with tactile navigation and SwiftUI transitions designed in Figma. Passed App Store Review and used in production.",
+      ua: "Корпоративний сайт Cretox Thermal — виробника вогнетривких і теплоізоляційних матеріалів. Представлення компанії, напрямів виробництва, каталогів продукції та контактів.",
+      en: "A company website for Cretox Thermal, a manufacturer of refractory and thermal insulation materials. It presents the company, manufacturing capabilities, product catalogues, and contacts.",
     },
-    technologies: ["Swift", "SwiftUI", "Xcode", "Figma", "Firebase"],
-    preview: "ios",
+    technologies: ["React", "Firebase"],
+    links: [{ label: "cretoxtermal.eu", href: "https://cretoxtermal.eu" }],
   },
   {
-    id: "pm",
+    id: "shelter",
     index: "04",
-    title: "Team Lead",
-    category: { ua: "Менеджмент", en: "Delivery" },
+    title: "Shelter",
+    category: { ua: "Застосунки · Архів", en: "Apps · Archive" },
     description: {
-      ua: "Управління командою від ідеї до релізу в строк",
-      en: "Team delivery from concept to on-time release",
+      ua: "Застосунки для закладу Shelter (@shelter_bc). Заклад закрився.",
+      en: "Applications for the Shelter venue (@shelter_bc). The venue has closed.",
     },
     longDescription: {
-      ua: "Координував команду з 4 розробників: планування спринтів, code review, контроль дедлайнів та пряма комунікація з клієнтом.",
-      en: "Coordinated a team of 4 developers: sprint planning, code reviews, deadline ownership, and direct client alignment.",
+      ua: "Застосунки для закладу Shelter, відомого в Instagram як @shelter_bc. Заклад закрився, тому робота представлена як архівний кейс. Посилання веде на Instagram закладу.",
+      en: "Applications for the Shelter venue, known on Instagram as @shelter_bc. The venue has closed, so this work is presented as an archived project. The link leads to the venue’s Instagram profile.",
     },
-    technologies: ["Agile", "Jira", "Figma", "GitHub", "Delivery"],
-    preview: "pm",
-  },
-  {
-    id: "design",
-    index: "05",
-    title: "UI/UX Design",
-    category: { ua: "Дизайн-система", en: "Product Design" },
-    description: {
-      ua: "Дизайн-система та прототипування інтерфейсів у Figma",
-      en: "Design system and interactive prototyping in Figma",
-    },
-    longDescription: {
-      ua: "Проектування інтерфейсів для мобільних і веб-продуктів: користувацькі сценарії, вайрфрейми, інтерактивний прототип та компонентна система.",
-      en: "UI/UX architecture for mobile and web: user flows, wireframes, interactive prototypes, and component tokens ready for engineering.",
-    },
-    technologies: ["Figma", "Prototyping", "Design Systems", "UX"],
-    preview: "design",
-  },
-  {
-    id: "fullstack",
-    index: "06",
-    title: "Full Stack Solo",
-    category: { ua: "Повний цикл", en: "End-to-End" },
-    description: {
-      ua: "Повний стек: від архітектури даних до релізу клієнту",
-      en: "Full stack solo: data architecture to shipped product",
-    },
-    longDescription: {
-      ua: "Самостійно побудував продукт з нуля: структура даних, серверна логіка, клієнтський застосунок і CI/CD пайплайн.",
-      en: "Built a complete product solo from scratch: database schema, server logic, mobile/web client, and automated CI/CD pipeline.",
-    },
-    technologies: ["Flutter", "Node.js", "Firebase", "Docker", "Railway"],
-    preview: "fullstack",
+    technologies: ["Flutter", "Dart", "Firebase"],
+    links: [{ label: "Instagram · @shelter_bc", href: "https://www.instagram.com/shelter_bc/" }],
   },
 ];

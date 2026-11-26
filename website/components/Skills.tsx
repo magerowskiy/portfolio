@@ -1,87 +1,120 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Cloud, Code2, PenTool, Rocket, RotateCcw, Smartphone, Users } from "lucide-react";
 import { motion } from "framer-motion";
+import { useStackGestures } from "./useStackGestures";
 import type { SkillsT } from "@/lib/i18n";
-import { GlowCard } from "./GlowCard";
 
 interface SkillsProps {
   t: SkillsT;
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const skillGroups = [
-  {
-    index: "01",
-    label: "Mobile",
-    skills: ["Flutter", "Dart", "SwiftUI", "Swift", "Xcode"],
-  },
-  {
-    index: "02",
-    label: "Backend",
-    skills: ["Node.js", "JavaScript", "REST API", "WebSockets", "Docker"],
-  },
-  {
-    index: "03",
-    label: "Cloud & data",
-    skills: ["Firebase", "Railway", "Web Hosting", "Agora", "100ms"],
-  },
-  {
-    index: "04",
-    label: "Design & delivery",
-    skills: ["Figma", "Prototyping", "App Store", "Google Play", "GitHub"],
-  },
-];
+const symbols = [Smartphone, Code2, Cloud, PenTool, Rocket, Users];
+const accents = ["110, 168, 236", "201, 151, 98", "110, 185, 173", "196, 139, 165", "168, 184, 209", "177, 177, 133"];
+const lengths = [0, 20, 8, 28, 12, 24];
 
 export function Skills({ t }: SkillsProps) {
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const [flipped, setFlipped] = useState<number | null>(null);
+  const gestures = useStackGestures(t.groups.length);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      cards.current.forEach((card) => {
+        if (!card) return;
+        const contents = Array.from(card.querySelectorAll<HTMLElement>(".stack-face-content"));
+        const height = Math.max(...contents.map((content) => content.offsetHeight));
+        if (height > 0) card.style.setProperty("--card-height", `${height}px`);
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    cards.current.forEach((card) => card?.querySelectorAll(".stack-face-content").forEach((content) => observer.observe(content)));
+    measure();
+    return () => observer.disconnect();
+  }, [t]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") { setFlipped(null); return; }
+    const current = cards.current.findIndex((card) => card === document.activeElement);
+    const next = event.key === "ArrowRight" ? current + 1
+      : event.key === "ArrowLeft" ? current - 1
+      : event.key === "Home" ? 0
+      : event.key === "End" ? t.groups.length - 1 : null;
+    if (next === null) return;
+    event.preventDefault();
+    cards.current[Math.max(0, Math.min(t.groups.length - 1, next))]?.focus();
+  };
+
   return (
-    <section id="skills" className="py-24 px-6">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, ease: EASE }}
-          className="mb-12"
-        >
-          <h2 className="text-3xl md:text-4xl font-medium text-[#eef0f5] mb-2 tracking-[-0.02em]">
-            {t.title}
-          </h2>
-          <p className="text-[#7a8296] text-sm">{t.subtitle}</p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {skillGroups.map((group, gi) => (
-            <motion.div
-              key={group.label}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: gi * 0.05, ease: EASE }}
-            >
-              <GlowCard className="h-full overflow-hidden" contentClassName="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <p className="text-sm font-medium text-[#eef0f5]">
-                    {group.label}
-                  </p>
-                  <span className="font-mono text-xs tabular-nums text-[#7a8296]">
-                    {group.index}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {group.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-2.5 py-1 rounded-md text-xs border border-[#eef0f5]/[0.08] bg-[#1a1e28]/70 backdrop-blur-md text-[#a3a9b8] hover:text-[#eef0f5] hover:border-[#eef0f5]/20 transition-colors duration-150 cursor-default select-none"
+    <section id="skills" className="py-10 md:py-12 relative overflow-hidden">
+      <div>
+        <div className="px-6 mb-8">
+          <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-medium text-[#eef0f5] mb-3 tracking-[-0.02em]">{t.title}</h2>
+          <p className="text-[#a3a9b8] text-sm">{t.interaction}</p>
+          </div>
+        </div>
+        <div className="stack-wall" role="region" aria-label={t.title} onKeyDown={onKeyDown} onPointerDown={gestures.onPointerDown} onClickCapture={gestures.onClickCapture}>
+          <div className="stack-rail" aria-hidden="true" />
+          <div className="stack-viewport">
+            <div className="stack-track">
+              {t.groups.map((group, index) => {
+                const Icon = symbols[index];
+                const open = flipped === index;
+                return (
+                  <div
+                    key={index}
+                    className="stack-item"
+                    style={{ "--stack-rgb": accents[index], "--hang": `${lengths[index]}px` } as CSSProperties}
+                  >
+                    <motion.div
+                      className="stack-hanger"
+                      data-stack-index={index}
+                      style={{ rotateZ: gestures.swings[index].angle, rotateX: gestures.swings[index].tilt }}
                     >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </GlowCard>
-            </motion.div>
-          ))}
+                    <div className="stack-chain" aria-hidden="true">
+                      {[0, 1, 2, 3, 4, 5].map((link) => <i key={link} />)}
+                    </div>
+                    <div className="stack-card">
+                      <button
+                        type="button"
+                        ref={(node) => { cards.current[index] = node; }}
+                        className="stack-flipper"
+                        data-flipped={open}
+                        aria-pressed={open}
+                        aria-describedby={open ? `stack-description-${index}` : `stack-tech-${index}`}
+                        aria-label={`${group.label}: ${open ? t.turnBack : t.flip}`}
+                        onClick={() => setFlipped(open ? null : index)}
+                      >
+                        <span className="stack-face stack-front" aria-hidden={open}>
+                          <span className="stack-face-content">
+                          <span className="stack-pin" aria-hidden="true" />
+                          <span className="stack-symbol"><Icon size={32} strokeWidth={1.3} /></span>
+                          <span className="stack-title">{group.label}</span>
+                          <span id={`stack-tech-${index}`} className="stack-tags">
+                            {group.skills.map((skill) => <span key={skill}>{skill}</span>)}
+                          </span>
+                          <span className="stack-cue"><RotateCcw size={14} />{t.flip}</span>
+                          </span>
+                        </span>
+                        <span className="stack-face stack-back" aria-hidden={!open}>
+                          <span className="stack-face-content">
+                          <span className="stack-pin" aria-hidden="true" />
+                          <span className="stack-back-heading"><Icon size={20} strokeWidth={1.5} />{group.label}</span>
+                          <span id={`stack-description-${index}`} className="stack-description">{group.description}</span>
+                          <span className="stack-cue"><RotateCcw size={14} />{t.turnBack}</span>
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                    </motion.div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
         </div>
       </div>
     </section>

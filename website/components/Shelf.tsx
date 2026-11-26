@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ProjectCard } from "./ProjectCard";
-import { ProjectModal } from "./ProjectModal";
+import { ProjectModal, type ProjectSelection } from "./ProjectModal";
 import { projects } from "@/lib/projects";
-import type { Project } from "@/lib/projects";
 import type { HeroT, ShelfT } from "@/lib/i18n";
 
 interface ShelfProps {
@@ -17,16 +16,17 @@ interface ShelfProps {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Shelf({ locale, hero, t }: ShelfProps) {
-  const [selected, setSelected] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<ProjectSelection | null>(null);
+  const [activeSheet, setActiveSheet] = useState<ProjectSelection | null>(null);
 
   return (
     <section
       id="projects"
-      className="min-h-screen flex flex-col justify-center pt-24 pb-16 px-6 relative overflow-hidden"
+      className="flex flex-col pt-24 pb-6 px-6 relative overflow-x-clip overflow-y-visible"
     >
       <div className="w-full max-w-6xl mx-auto relative">
         {/* Hero text in Block 1 */}
-        <div className="max-w-2xl mx-auto text-center mb-12">
+        <div className="max-w-2xl mx-auto text-center mb-8">
           <motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -56,44 +56,28 @@ export function Shelf({ locale, hero, t }: ShelfProps) {
           </motion.p>
         </div>
 
-        {/* Shelf rows — 2 rows of 3 */}
-        <div className="space-y-12">
-          {/* Row 1 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-2">
-            {projects.slice(0, 3).map((project, i) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                locale={locale}
-                exploreLabel={t.explore}
-                onSelect={setSelected}
-                index={i}
-              />
-            ))}
-          </div>
-
-          {/* Row 2 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-2">
-            {projects.slice(3, 6).map((project, i) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                locale={locale}
-                exploreLabel={t.explore}
-                onSelect={setSelected}
-                index={i + 3}
-              />
-            ))}
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-2">
+          {projects.map((project, i) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              locale={locale}
+              exploreLabel={t.explore}
+              activeFileName={activeSheet?.project.id === project.id ? activeSheet.file.name : undefined}
+              onSelect={(selection) => { setActiveSheet(selection); setSelected(selection); }}
+              index={i}
+            />
+          ))}
         </div>
       </div>
 
       {/* Modal */}
       <ProjectModal
-        project={selected}
+        selection={selected}
         locale={locale}
         t={t}
         onClose={() => setSelected(null)}
+        onExitComplete={() => setActiveSheet(null)}
       />
     </section>
   );

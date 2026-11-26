@@ -22,9 +22,9 @@ export function ProjectPreview({ kind, compact = true }: ProjectPreviewProps) {
         <div className="flex items-center justify-between text-[11px] font-mono text-[#7a8296]">
           <span className="flex items-center gap-1.5 text-[#a3a9b8]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]" />
-            Agora RTC
+            Bookly
           </span>
-          <span className="tabular-nums">24 ms</span>
+          <span className="tabular-nums">Calendar</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="h-9 rounded-lg border border-[#eef0f5]/[0.07] bg-[#1a1e28]/70 px-2 flex items-center justify-between">
@@ -46,17 +46,17 @@ export function ProjectPreview({ kind, compact = true }: ProjectPreviewProps) {
         className={`${height} w-full rounded-xl border border-[#eef0f5]/[0.08] bg-[#0b0d14]/80 p-3 font-mono text-[11px] flex flex-col justify-between`}
       >
         <div className="flex items-center justify-between text-[#7a8296]">
-          <span>api.railway</span>
-          <span className="tabular-nums text-[#4cc38a]">200 OK</span>
+          <span>FlowDesk</span>
+          <span className="tabular-nums text-[#4cc38a]">Orders</span>
         </div>
         <div className="space-y-1 text-[#a3a9b8]">
           <div className="flex justify-between tabular-nums">
-            <span className="text-[#7a8296]">POST /v1/auth</span>
-            <span>14 ms</span>
+            <span className="text-[#7a8296]">New</span>
+            <span>In progress</span>
           </div>
           <div className="flex justify-between tabular-nums">
-            <span className="text-[#7a8296]">WSS /stream</span>
-            <span className="text-[#60a5fa]">open</span>
+            <span className="text-[#7a8296]">Delivery</span>
+            <span className="text-[#60a5fa]">Done</span>
           </div>
         </div>
       </div>
@@ -69,8 +69,8 @@ export function ProjectPreview({ kind, compact = true }: ProjectPreviewProps) {
         className={`${height} w-full rounded-xl border border-[#eef0f5]/[0.08] bg-[#0b0d14]/80 p-3 flex flex-col justify-between`}
       >
         <div className="flex items-center justify-between text-[11px] font-mono text-[#7a8296]">
-          <span>SwiftUI · iOS 18</span>
-          <span className="text-[#4cc38a]">App Store</span>
+          <span>Habitly</span>
+          <span className="text-[#4cc38a]">Daily habits</span>
         </div>
         <div className="rounded-lg border border-[#eef0f5]/[0.08] bg-[#1a1e28]/80 px-3 py-2 flex items-center justify-between">
           <div className="space-y-1">
@@ -78,7 +78,7 @@ export function ProjectPreview({ kind, compact = true }: ProjectPreviewProps) {
             <div className="h-1.5 w-10 rounded-sm bg-[#7a8296]/40" />
           </div>
           <span className="text-[11px] font-mono tabular-nums text-[#60a5fa]">
-            v2.4
+            Week
           </span>
         </div>
       </div>
