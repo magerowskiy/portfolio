@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   ...(isGitHubPages
     ? {
         output: "export" as const,
-        basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "/Portfolio",
+        basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio",
       }
     : {
         headers() {
