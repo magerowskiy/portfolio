@@ -1,9 +1,11 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const ts = require('typescript');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function config(mode, extraEnv = {}) {
   const context = { exports: {}, process: { env: { NODE_ENV: mode, ...extraEnv } } };
   const source = fs.readFileSync(path.join(__dirname, '../next.config.ts'), 'utf8');
@@ -46,11 +48,16 @@ test('only public artwork gets an explicit browser cache; HTML and hashed assets
 test('GitHub Pages uses a static export at the repository path without server headers', () => {
   const site = config('production', {
     GITHUB_PAGES: 'true',
-    NEXT_PUBLIC_BASE_PATH: '/Portfolio',
+    NEXT_PUBLIC_BASE_PATH: '/portfolio',
   });
   assert.equal(site.output, 'export');
-  assert.equal(site.basePath, '/Portfolio');
+  assert.equal(site.basePath, '/portfolio');
   assert.equal(site.cacheComponents, false);
   assert.equal(site.partialPrefetching, false);
   assert.equal(site.headers, undefined);
+});
+
+test('GitHub Pages default path matches the lowercase public URL', () => {
+  const site = config('production', { GITHUB_PAGES: 'true' });
+  assert.equal(site.basePath, '/portfolio');
 });

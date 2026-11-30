@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAGES: "true"
-      NEXT_PUBLIC_BASE_PATH: /Portfolio
-      NEXT_PUBLIC_SITE_URL: https://magerowskiy.github.io/Portfolio
+      NEXT_PUBLIC_BASE_PATH: /portfolio
+      NEXT_PUBLIC_SITE_URL: https://magerowskiy.github.io/portfolio
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -45,6 +45,10 @@ jobs:
 
       - name: Build static site
         run: npm run build
+        working-directory: website
+
+      - name: Verify exported asset paths
+        run: node scripts/check-export.mjs
         working-directory: website
 
       - name: Upload Pages artifact

@@ -92,6 +92,8 @@ npm audit
 
 Workflow `.github/workflows/pages.yml` запускає тести, перевірку TypeScript і production build для PR та `main`, а після успішного build автоматично публікує `main` у GitHub Pages. У **Settings → Pages → Build and deployment → Source** виберіть **GitHub Actions**.
 
-Поле **Custom domain** залиште порожнім, якщо використовуєте стандартну адресу `https://magerowskiy.github.io/Portfolio/`. Для власного домену його потрібно спершу налаштувати у DNS, а потім внести у це поле та оновити `NEXT_PUBLIC_SITE_URL` і `NEXT_PUBLIC_BASE_PATH` у workflow (`/Portfolio` → порожній рядок).
+Поле **Custom domain** залиште порожнім, якщо використовуєте стандартну адресу `https://magerowskiy.github.io/portfolio/`. Для власного домену його потрібно спершу налаштувати у DNS, а потім внести у це поле та оновити `NEXT_PUBLIC_SITE_URL` і `NEXT_PUBLIC_BASE_PATH` у workflow (`/portfolio` → порожній рядок).
 
 Картка поширення Open Graph/Twitter доступна у `/opengraph-image.png`. GitHub Pages не підтримує серверні HTTP-заголовки з `next.config.ts`, тому CSP та інші заголовки безпеки, що налаштовуються там, на статичному хостингу не застосовуються.
+
+Перед завантаженням Pages-артефакту CI запускає `node scripts/check-export.mjs`: перевіряє регістр `/portfolio/` та наявність ресурсів, на які посилається HTML. Для ручної перевірки виконайте цю команду після static-збірки з тим самим `NEXT_PUBLIC_BASE_PATH`.
