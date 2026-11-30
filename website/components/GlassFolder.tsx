@@ -471,27 +471,28 @@ export function ArtCanvas({
   className?: string
 }) {
   const ref = React.useRef<HTMLCanvasElement>(null)
-  const [ready, setReady] = React.useState(false)
+  const [paintedKey, setPaintedKey] = React.useState<string | null>(null)
   const recipe = recipeOf(art)
   const key = JSON.stringify(recipe)
   const pw = Math.round(w * density)
   const ph = Math.round(h * density)
+  const renderKey = JSON.stringify([key, seed, pw, ph])
+  const ready = paintedKey === renderKey
 
   React.useEffect(() => {
     let live = true
-    setReady(false)
     paint(JSON.parse(key) as ArtRecipe, seed, pw, ph, priority).then((src) => {
       const c = ref.current
       if (!live || !c) return
       c.width = src.width
       c.height = src.height
       c.getContext("2d")?.drawImage(src, 0, 0)
-      setReady(true)
+      setPaintedKey(renderKey)
     })
     return () => {
       live = false
     }
-  }, [key, seed, pw, ph, priority])
+  }, [key, seed, pw, ph, priority, renderKey])
 
   return (
     <>
@@ -578,7 +579,7 @@ export default function GlassFolder({
 
   const [files, setFiles] = React.useState<FolderFile[]>(initialFiles)
   // ids survive re-renders so a newly added file is the only one that animates in
-  const ids = React.useRef<number[]>(initialFiles.map((_, i) => i))
+  const [ids, setIds] = React.useState<number[]>(() => initialFiles.map((_, i) => i))
   const nextId = React.useRef(initialFiles.length)
   const [dropped, setDropped] = React.useState<number | null>(null)
   const [bump, setBump] = React.useState(0)
@@ -708,7 +709,7 @@ export default function GlassFolder({
     const file: FolderFile = made || { name: "Untitled " + (files.length + 1), meta: "Just now" }
     const next = [...files, file]
     const id = nextId.current++
-    ids.current = [...ids.current, id]
+    setIds((previous) => [...previous, id])
     setFiles(next)
     setDropped(id)
     setBump((b) => b + 1)
@@ -817,7 +818,7 @@ export default function GlassFolder({
           {/* the contents: after the glass in tab order, beneath it on screen */}
           <div ref={filesRef} className="gf-files" role="list" aria-label={label + " contents"}>
             {visible.map((file, v) => {
-              const id = ids.current[start + v]
+              const id = ids[start + v]
               const slot = fanSlot(v, visible.length)
               const jitter = rng(hashString(file.name) + id)
               const picture = !!(file.art || file.image)
@@ -854,12 +855,12 @@ export default function GlassFolder({
               )
               const common = {
                 className: "gf-sheet" + (picture ? " gf-sheet--art" : "") + (id === dropped ? " gf-sheet--drop" : ""),
-                "data-extracted": extracted === start + v || undefined,
                 onTransitionEnd: (event: React.TransitionEvent<HTMLElement>) => {
                   if (event.target !== event.currentTarget || !event.propertyName.endsWith("transform")) return
                   if (extracted === start + v && !hiddenFileName && !handedOff.current) {
                     handedOff.current = true
-                    onFileSelect?.(file, start + v, event.currentTarget.getBoundingClientRect())
+                    const sheet = event.currentTarget.querySelector<HTMLElement>(".gf-sheet")
+                    if (sheet) onFileSelect?.(file, start + v, sheet.getBoundingClientRect())
                   }
                 },
                 onClick: (event: React.MouseEvent<HTMLElement>) => {
@@ -883,14 +884,15 @@ export default function GlassFolder({
                 } as React.CSSProperties,
                 onAnimationEnd: id === dropped ? () => setDropped(null) : undefined,
               }
+              const { style: slotStyle, onTransitionEnd, ...sheetProps } = common
               return (
-                <div key={id} role="listitem" className="gf-sheet-slot">
+                <div key={id} role="listitem" className="gf-sheet-slot" style={slotStyle} data-extracted={extracted === start + v || undefined} onTransitionEnd={onTransitionEnd}>
                   {file.href ? (
-                    <a {...common} href={file.href} target="_blank" rel="noopener noreferrer">
+                    <a {...sheetProps} href={file.href} target="_blank" rel="noopener noreferrer">
                       {inner}
                     </a>
                   ) : (
-                    <button {...common} type="button">
+                    <button {...sheetProps} type="button">
                       {inner}
                     </button>
                   )}
@@ -1066,15 +1068,26 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
   /* nothing hangs out of the bottom of the pocket, however tall the stack */
   clip-path: inset(-400px -400px 10px -400px);
 }
-.gf-sheet-slot { display: contents; }
-.gf-sheet {
-  all: unset;
-  box-sizing: border-box;
+.gf-sheet-slot {
   position: absolute;
   left: 34px;
   top: 96px;
   width: 272px;
   height: 184px;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transform:
+    translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)), calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1))
+    rotate(calc(var(--gf-jr) + var(--gf-slot) * var(--gf-fan)));
+  transition: transform 1s cubic-bezier(.42, 0, .58, 1) calc(var(--gf-depth) * 40ms);
+}
+.gf-sheet {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
@@ -1085,34 +1098,26 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
     0 0 0 .5px rgba(0, 0, 0, .1),
     0 10px 26px -8px rgba(10, 12, 20, .28);
   transform-origin: 50% 100%;
-  transform:
-    translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)), calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1))
-    rotate(calc(var(--gf-jr) + var(--gf-slot) * var(--gf-fan)));
+  transform: translateY(0);
   transition:
-    transform 1s cubic-bezier(.42, 0, .58, 1) calc(var(--gf-depth) * 40ms),
+    transform .3s var(--gf-ease),
     box-shadow .4s var(--gf-ease),
     translate .9s var(--gf-ease),
     opacity .9s var(--gf-ease);
 }
 .gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #2c2c30 0%, #1c1c1f 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 .5px rgba(255, 255, 255, .08), 0 12px 28px -8px rgba(0, 0, 0, .7); }
 .gf-sheet--art { background: #1a1a1d; }
-.gf-root[data-open] .gf-sheet:hover,
-.gf-root[data-open] .gf-sheet[data-extracted="true"] {
-  transform: translate(0, -270px) rotate(0deg) !important;
-  transition: transform 1s cubic-bezier(.42, 0, .58, 1);
-}
-.gf-sheet:focus-visible {
-  transform:
-    translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)), calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1 - 18px))
-    rotate(calc(var(--gf-slot) * var(--gf-fan) * .6));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .1), 0 22px 40px -12px rgba(10, 12, 20, .42);
-  transition-delay: 0s;
-}
-.gf-sheet[data-extracted="true"] {
-  transform: translate(0, -270px) rotate(0deg) !important;
-  transition: transform 1s cubic-bezier(.42, 0, .58, 1);
+@media (hover: hover) and (pointer: fine) {
+  .gf-root[data-open] .gf-sheet-slot:not([data-extracted]):hover .gf-sheet {
+    transform: translateY(-18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(255, 255, 255, .18), 0 16px 32px -12px rgba(0, 0, 0, .5);
+  }
 }
 .gf-sheet:focus-visible { outline: 2px solid #4c8dff; outline-offset: 2px; }
+.gf-sheet-slot[data-extracted="true"] {
+  transform: translate(0, -270px) rotate(0deg) !important;
+  transition: transform 1s cubic-bezier(.42, 0, .58, 1);
+}
 .gf-sheet-art {
   position: absolute;
   left: 0;
