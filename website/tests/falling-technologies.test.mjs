@@ -83,3 +83,12 @@ test('physics starts after the card opens without an intersection callback', asy
   assert.equal(frames.size, 0);
   assert.equal(zone.dataset.physics, undefined);
 });
+
+test('other projects render only their own technologies with a matching accessible name', () => {
+  const html = renderToStaticMarkup(createElement(FallingTechnologies, {
+    locale: 'ua', active: false, projectTitle: 'Shelter', technologies: ['Flutter', 'Dart', 'Firebase'],
+  }));
+  assert.equal((html.match(/role="listitem"/g) ?? []).length, 3);
+  assert.ok(html.includes('Повний перелік технологій Shelter'));
+  assert.ok(!html.includes('LiqPay'));
+});

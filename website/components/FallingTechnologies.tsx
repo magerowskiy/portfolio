@@ -20,10 +20,16 @@ export const MEDNOW_TECHNOLOGIES = [
 const ACCENTS: Record<string, string> = {
   Flutter: "blue", Dart: "green", "Cloud Firestore": "orange", TypeScript: "blue",
   "LiveKit Cloud": "purple", LiqPay: "lime", "GitHub Actions": "purple", Riverpod: "green",
+  "Firebase Auth": "amber", "Cloud Functions": "amber", "Firebase Storage": "amber",
+  "Node.js 22": "teal", "Telegram Bot API": "teal", "APNs": "teal",
+  "Checkbox": "green", "App Check": "teal", "Crashlytics": "orange",
+  "flutter_test": "blue", "ESLint": "purple", "Prettier": "amber",
+  "Firebase Hosting": "amber", "Provider": "teal", "FCM": "orange",
+  "fl_chart": "blue", "pdf": "purple", "mocktail": "green",
 };
 const STEP = 1000 / 120;
 
-export function FallingTechnologies({ locale, active }: { locale: "ua" | "en"; active: boolean }) {
+export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECHNOLOGIES, projectTitle = "MedNow" }: { locale: "ua" | "en"; active: boolean; technologies?: readonly string[]; projectTitle?: string }) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const ua = locale === "ua";
 
@@ -160,12 +166,12 @@ export function FallingTechnologies({ locale, active }: { locale: "ua" | "en"; a
     restart();
     motion.addEventListener("change", restart);
     return () => { cancelled = true; resize.disconnect(); motion.removeEventListener("change", restart); dispose(); };
-  }, [active]);
+  }, [active, technologies]);
 
   return (
     <div className="falling-tech">
-      <div ref={zoneRef} className="falling-tech-zone" role="list" aria-label={ua ? "Повний перелік технологій MedNow" : "Full MedNow technology stack"}>
-        {MEDNOW_TECHNOLOGIES.map(label => <span key={label} role="listitem" className="falling-tech-badge" data-tone={ACCENTS[label]}>{label}</span>)}
+      <div ref={zoneRef} className="falling-tech-zone" role="list" aria-label={ua ? `Повний перелік технологій ${projectTitle}` : `Full ${projectTitle} technology stack`}>
+        {technologies.map(label => <span key={label} role="listitem" className="falling-tech-badge" data-tone={ACCENTS[label]}>{label}</span>)}
       </div>
 
     </div>

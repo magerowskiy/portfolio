@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { MedNowDetails } from "./MedNowDetails";
+import { ProjectDetails } from "./ProjectDetails";
 import type { Project } from "@/lib/projects";
 import type { ShelfT } from "@/lib/i18n";
 import { ArtCanvas, ART_PRESETS, hashString, type FolderFile } from "./GlassFolder";
@@ -105,7 +105,7 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
           />
           <motion.div
             ref={reveal}
-            className={`project-reveal relative w-full z-10 ${selection.project.id === "mednow" ? "max-w-[1040px]" : "max-w-[480px]"}`}
+            className="project-reveal relative w-full z-10 max-w-[1040px]"
             style={theme}
             variants={{
               opening: reduced ? { opacity: 0 } : { ...origin, opacity: 1 },
@@ -147,24 +147,11 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
                 </div>
                 <span>{selection.file.name}</span>
               </div>
-              <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" className={`project-reveal-back ${selection.project.id === "mednow" ? "project-reveal-mednow" : ""} ${selection.project.id === "shelter" ? "project-reveal-shelter" : ""}`}>
-                <div className={selection.project.id === "mednow" ? "mednow-close" : "flex items-center justify-between gap-3 mb-5"}>
-                  {selection.project.id !== "mednow" && <span className="text-xs text-[#b1b8c5]">{selection.project.category[locale]}</span>}
+              <div ref={dialog} data-project={selection.project.id} data-site={selection.file.href} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" className={`project-reveal-back project-reveal-mednow ${selection.project.id === "shelter" ? "project-reveal-shelter" : ""}`}>
+                <div className="mednow-close">
                   <button ref={close} type="button" onClick={onClose} aria-label={t.close} className="shrink-0 w-9 h-9 rounded-lg border border-white/10 bg-black/20 flex items-center justify-center text-[#d6dce5] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"><X size={16} /></button>
                 </div>
-                {selection.project.id === "mednow" ? <MedNowDetails project={selection.project} locale={locale} active={readySelection === selection} /> : <>
-                <h2 id="project-detail-title" className="text-2xl font-medium text-[#eef0f5] mb-4 break-words">{selection.file.name}</h2>
-                <p className="text-sm leading-relaxed text-[#bac2cf] mb-6">{selection.project.longDescription[locale]}</p>
-                <p className="text-xs text-[#aab4c3] mb-3">{t.technologies}</p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {selection.project.technologies.map((tech) => <span key={tech} className="text-xs px-2.5 py-1 rounded-md border border-white/10 bg-black/20 text-[#c7cfda]">{tech}</span>)}
-                </div>
-                <div className="flex flex-col gap-3">
-                  {selection.project.links.filter((link) => !selection.file.href || link.href === selection.file.href).map((link) => (
-                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="text-center py-2.5 px-4 rounded-lg text-sm text-[#eef0f5] bg-white/5 border border-white/15 hover:bg-white/10 transition-colors break-words">{link.label}</a>
-                  ))}
-                </div>
-                </>}
+                <ProjectDetails project={selection.project} locale={locale} active={readySelection === selection} selectedHref={selection.file.href} />
               </div>
             </motion.div>
           </motion.div>

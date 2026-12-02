@@ -439,20 +439,53 @@ body {
   margin: -24px -24px 20px;
   background: linear-gradient(90deg, var(--project-color-a), var(--project-color-b));
 }
+.project-reveal-back[data-project="cretox-thermal"] {
+  --accent-positive: #ff6a00;
+  --project-color-a: #943307;
+  --project-color-b: #ff6a00;
+}
+.project-reveal-back[data-site="https://polygon.film"] {
+  --accent-positive: #ec4899;
+  --project-color-a: #9b095e;
+  --project-color-b: #ec4899;
+}
+.project-reveal-back[data-site="https://iqproduction.film"] {
+  --accent-positive: #eb7b20;
+  --project-color-a: #943307;
+  --project-color-b: #eb7b20;
+}
+.project-reveal-back[data-site="https://rikki-tikki-tavi.studio"] {
+  --accent-positive: #ff453a;
+  --project-color-a: #890d13;
+  --project-color-b: #ff453a;
+}
 .project-reveal-shelter::before { background: repeating-linear-gradient(-45deg, #d1b64c 0 8px, #202326 8px 16px); }
 
 .mednow-details { color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
-.project-reveal-mednow { padding: 16px 32px 32px; }
-.project-reveal-mednow::before { margin: -16px -32px 0; }
-.mednow-close { display: flex; justify-content: flex-end; }
-.mednow-heading { display: flex; align-items: center; gap: 20px; }
+.project-reveal-mednow {
+  padding: 0 32px 32px;
+}
+.project-reveal-mednow::before { margin: 0 -32px; }
+.mednow-close { position: absolute; top: 32px; right: 32px; z-index: 2; }
+.mednow-close button { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.mednow-close button:focus-visible { background: #d12436; border-color: #f06470; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .mednow-close button:hover { background: #d12436; border-color: #f06470; color: #fff; }
+}
+.mednow-heading { display: flex; align-items: center; gap: 20px; margin-top: 24px; }
 .mednow-heading img { flex-shrink: 0; border-radius: 20px; }
+.mednow-heading img.project-brand-logo { object-fit: contain; border-radius: 0; }
+.project-heading-icon { display: grid; place-items: center; width: 72px; height: 72px; flex-shrink: 0; border: 1px solid var(--border-hover); border-radius: 20px; background: var(--bg-well); color: var(--accent-positive); }
+.mednow-heading > div { min-width: 0; }
+.mednow-heading h2 { overflow-wrap: anywhere; }
+.mednow-heading { padding-right: 44px; }
+.mednow-platforms a > span { min-width: 0; overflow-wrap: anywhere; }
 .mednow-heading p { margin-top: 4px; color: #929292; }
 .mednow-details h2 { color: var(--text-primary); font-size: 32px; font-weight: 500; line-height: 1.2; }
 .mednow-intro { margin-top: 24px; max-width: 44ch; color: #c8c8c8; font-size: clamp(20px, 3vw, 28px); line-height: 1.4; }
 .mednow-platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 .mednow-platforms a { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px 12px; border: 1px solid var(--border-hover); border-radius: 12px; background: var(--bg-well); transition: background .15s, border-color .15s; }
-.mednow-platforms a:hover { background: var(--bg-raised); border-color: var(--accent-positive); }
+.mednow-platforms a:hover { background: color-mix(in srgb, var(--accent-positive) 12%, var(--bg-raised)); border-color: var(--accent-positive); }
 .mednow-platforms a:focus-visible { outline: 2px solid var(--accent-positive); outline-offset: 4px; }
 .mednow-platform-icon { flex-shrink: 0; color: var(--accent-positive); }
 .mednow-platforms a > svg:last-child { flex-shrink: 0; margin-left: auto; }
@@ -478,13 +511,17 @@ body {
 .falling-tech-badge[data-tone="orange"] { background: #ff531f; border-color: #ff531f; color: #211008; }
 .falling-tech-badge[data-tone="purple"] { background: #b73df3; border-color: #b73df3; }
 .falling-tech-badge[data-tone="lime"] { background: #d5ff00; border-color: #879f16; color: #374200; }
+.falling-tech-badge[data-tone="teal"] { background: #124a4b; border-color: #277b7d; color: #b9eeee; }
+.falling-tech-badge[data-tone="amber"] { background: #594019; border-color: #8a672d; color: #ffe1a3; }
 .falling-tech-zone[data-physics] { display: block; padding: 0; }
 .falling-tech-zone[data-physics] .falling-tech-badge { position: absolute; top: 0; left: 0; cursor: grab; touch-action: none; user-select: none; }
 .falling-tech-zone[data-dragging] .falling-tech-badge { cursor: grabbing; }
 @media (max-width: 600px) {
-  .project-reveal-mednow { padding: 12px 20px 20px; }
-  .project-reveal-mednow::before { margin: -12px -20px 0; }
+  .project-reveal-mednow { padding: 0 20px 20px; }
+  .project-reveal-mednow::before { margin: 0 -20px; }
+  .mednow-close { top: 24px; right: 24px; }
   .mednow-heading { gap: 12px; }
+  .project-heading-icon { width: 56px; height: 56px; border-radius: 16px; }
   .mednow-heading img { width: 56px; height: 56px; border-radius: 16px; }
   .mednow-heading p { font-size: 12px; }
   .mednow-platforms { grid-template-columns: 1fr; gap: 8px; }

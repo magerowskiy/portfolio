@@ -17,7 +17,7 @@ interface ProjectCardProps {
 }
 
 const artByProject: Record<string, ArtRecipe> = { mednow: mednowArt, "film-websites": filmFolderArt, "cretox-thermal": cretoxArt };
-const glowByProject: Record<string, string> = { mednow: "50, 190, 110", "film-websites": "155, 102, 213", "cretox-thermal": "231, 198, 55", shelter: "126, 255, 40" };
+const glowByProject: Record<string, string> = { mednow: "50, 190, 110", "film-websites": "155, 102, 213", "cretox-thermal": "255, 106, 0", shelter: "126, 255, 40" };
 
 export function ProjectCard({
   project,
@@ -31,7 +31,7 @@ export function ProjectCard({
   const [width, setWidth] = useState(300);
   const shelter = project.id === "shelter";
   const art = artByProject[project.id];
-  const image = shelter ? withBasePath("/folder-art/shelter.svg") : undefined;
+  const image = shelter ? withBasePath("/folder-art/shelter-icon.png") : undefined;
   const files: FolderFile[] = project.id === "film-websites"
     ? project.links.map((link, fileIndex) => ({ name: link.label, meta: locale === "ua" ? "Вебсайт" : "Website", art: filmArt[fileIndex], href: link.href }))
     : [{ name: project.title, meta: exploreLabel, art, image }];

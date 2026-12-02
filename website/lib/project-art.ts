@@ -10,7 +10,7 @@ export const filmArt: ArtRecipe[] = [
   { style: "marble", colors: ["#08080a", "#171014", "#650c17", "#b51d2b", "#ec3c44", "#110b0d"], scale: 0.7, warp: 3.2, gloss: 0.4, veins: 0.5 },
 ];
 export const cretoxArt: ArtRecipe = {
-  style: "streak", colors: ["#3b2f03", "#8e7108", "#dfbd20", "#ffeb79", "#b49211"],
+  style: "streak", colors: ["#321004", "#943307", "#ff6a00", "#ffb36b", "#bc4b10"],
   scale: 0.7, warp: 1.6, angle: 0.35, gloss: 0.3,
 };
 
