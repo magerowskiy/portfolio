@@ -22,17 +22,21 @@ export const projects: Project[] = [
     id: "mednow",
     index: "01",
     title: "MedNow",
-    category: { ua: "Медичний застосунок", en: "Medical app" },
+    category: { ua: "Платформа телемедицини", en: "Telemedicine platform" },
     description: {
-      ua: "Медичний застосунок MedNow.",
-      en: "MedNow medical application.",
+      ua: "Єдина платформа для пацієнтів і лікарів: веб, Android та iOS.",
+      en: "One platform for patients and doctors across web, Android, and iOS.",
     },
     longDescription: {
-      ua: "MedNow — медичний застосунок. Мобільний і вебпродукт на Flutter із Firebase. Сайт проєкту — medicalnow.app.",
-      en: "MedNow is a medical application. A mobile and web product built with Flutter and Firebase. Project website: medicalnow.app.",
+      ua: "MedNow об’єднує пошук лікаря, онлайн-запис, консультації в чаті та відеозв’язок. Пацієнти зберігають медичні документи й історію консультацій, а лікарі керують розкладом і прийомами в одному робочому просторі.",
+      en: "MedNow brings together doctor search, appointment booking, chat, and video consultations. Patients keep medical documents and consultation history together, while doctors manage their schedules and appointments in one workspace.",
     },
-    technologies: ["Flutter", "Dart", "Firebase"],
-    links: [{ label: "medicalnow.app", href: "https://medicalnow.app/landing" }],
+    technologies: ["Flutter", "Dart", "Riverpod", "Firebase", "Cloud Firestore", "Cloud Functions", "LiveKit"],
+    links: [
+      { label: "medicalnow.app", href: "https://medicalnow.app/landing" },
+      { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.mednow.app" },
+      { label: "App Store", href: "https://apps.apple.com/ua/app/mednow/id6805455403" },
+    ],
   },
   {
     id: "film-websites",
