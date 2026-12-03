@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { ProjectDetails } from "./ProjectDetails";
@@ -32,6 +32,8 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
   const returnFocus = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion();
   const [readySelection, setReadySelection] = useState<ProjectSelection | null>(null);
+  const [settledSelection, setSettledSelection] = useState<ProjectSelection | null>(null);
+  const onSettled = useCallback(() => setSettledSelection(selection), [selection]);
   const reveal = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 480, height: 400 });
   useLayoutEffect(() => {
@@ -49,7 +51,7 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    close.current?.focus({ preventScroll: true });
+    dialog.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key !== "Tab") return;
@@ -65,6 +67,10 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
       document.body.style.overflow = overflow;
     };
   }, [selection, onClose]);
+
+  useEffect(() => {
+    if (selection && settledSelection === selection && document.activeElement === dialog.current) close.current?.focus({ preventScroll: true });
+  }, [selection, settledSelection]);
 
   const file = selection?.file;
   const recipe = file?.art ? typeof file.art === "string" ? ART_PRESETS[file.art] : file.art : null;
@@ -127,33 +133,37 @@ export function ProjectModal({ selection, locale, t, onClose, onExitComplete }: 
               },
             }}
           >
-            <motion.div
-              className="project-reveal-flip"
-              onAnimationComplete={(state) => { if (state === "open") setReadySelection(selection); }}
-              variants={{
-                opening: { rotateY: reduced ? 180 : 0 },
-                open: { rotateY: 180, transition: { duration: reduced ? 0 : 0.6, delay: reduced ? 0 : 0.7, ease: EASE } },
-                closed: { rotateY: reduced ? 180 : 0, transition: { duration: reduced ? 0 : 0.65, ease: EASE } },
-              }}
-            >
-              <div className="project-reveal-front" aria-hidden="true">
-                <div className="project-reveal-art">
-                  {selection.file.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={selection.file.image} alt="" />
-                  ) : selection.file.art ? (
-                    <ArtCanvas art={selection.file.art} seed={hashString(selection.file.name) % 997} w={272} h={184} density={1.5} priority={0} />
-                  ) : null}
+            <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" tabIndex={-1} className="outline-none">
+              <motion.div
+                className="project-reveal-flip"
+                onAnimationComplete={(state) => { if (state === "open") setReadySelection(selection); }}
+                variants={{
+                  opening: { rotateY: reduced ? 180 : 0 },
+                  open: { rotateY: 180, transition: { duration: reduced ? 0 : 0.6, delay: reduced ? 0 : 0.7, ease: EASE } },
+                  closed: { rotateY: reduced ? 180 : 0, transition: { duration: reduced ? 0 : 0.65, ease: EASE } },
+                }}
+              >
+                <div className="project-reveal-front" aria-hidden="true">
+                  <div className="project-reveal-art">
+                    {selection.file.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={selection.file.image} alt="" />
+                    ) : selection.file.art ? (
+                      <ArtCanvas art={selection.file.art} seed={hashString(selection.file.name) % 997} w={272} h={184} density={1.5} priority={0} />
+                    ) : null}
+                  </div>
+                  <span>{selection.file.name}</span>
                 </div>
-                <span>{selection.file.name}</span>
-              </div>
-              <div ref={dialog} data-project={selection.project.id} data-site={selection.file.href} role="dialog" aria-modal="true" aria-labelledby="project-detail-title" className={`project-reveal-back project-reveal-mednow ${selection.project.id === "shelter" ? "project-reveal-shelter" : ""}`}>
-                <div className="mednow-close">
-                  <button ref={close} type="button" onClick={onClose} aria-label={t.close} className="shrink-0 w-9 h-9 rounded-lg border border-white/10 bg-black/20 flex items-center justify-center text-[#d6dce5] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"><X size={16} /></button>
+                <div data-project={selection.project.id} data-site={selection.file.href} className={`project-reveal-back project-reveal-mednow ${selection.project.id === "shelter" ? "project-reveal-shelter" : ""}`}>
+                  <ProjectDetails project={selection.project} locale={locale} active={readySelection === selection} selectedHref={selection.file.href} onSettled={onSettled} />
                 </div>
-                <ProjectDetails project={selection.project} locale={locale} active={readySelection === selection} selectedHref={selection.file.href} />
-              </div>
-            </motion.div>
+              </motion.div>
+              {settledSelection === selection && (
+                <motion.div className="mednow-close" variants={{ closed: { opacity: 0, visibility: "hidden", transition: { duration: 0 } } }}>
+                  <button ref={close} type="button" onClick={onClose} aria-label={t.close} className="shrink-0 w-9 h-9 rounded-lg border border-white/10 bg-[#11141c] flex items-center justify-center text-[#d6dce5] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"><X size={16} /></button>
+                </motion.div>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}

@@ -29,7 +29,7 @@ const ACCENTS: Record<string, string> = {
 };
 const STEP = 1000 / 120;
 
-export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECHNOLOGIES, projectTitle = "MedNow" }: { locale: "ua" | "en"; active: boolean; technologies?: readonly string[]; projectTitle?: string }) {
+export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECHNOLOGIES, projectTitle = "MedNow", onSettled }: { locale: "ua" | "en"; active: boolean; technologies?: readonly string[]; projectTitle?: string; onSettled?: () => void }) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const ua = locale === "ua";
 
@@ -41,15 +41,23 @@ export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECH
     let cancelled = false;
     let width = zone.clientWidth;
     let generation = 0;
+    let reported = false;
+    const settled = () => {
+      if (reported || cancelled) return;
+      reported = true;
+      onSettled?.();
+    };
 
     async function start() {
       const run = ++generation;
       dispose();
       dispose = () => {};
-      if (!zone || !width || motion.matches || cancelled) return;
+      if (!zone || cancelled) return;
+      if (!width || motion.matches) { settled(); return; }
       const currentWidth = width;
       const physics = await import("matter-js").catch(() => null);
-      if (!physics || cancelled || run !== generation || currentWidth !== width || motion.matches) return;
+      if (cancelled || run !== generation || currentWidth !== width || motion.matches) return;
+      if (!physics) { settled(); return; }
       const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = physics.default ?? physics;
       const elements = Array.from(zone.querySelectorAll<HTMLSpanElement>(".falling-tech-badge"));
       const area = elements.reduce((sum, el) => sum + (el.offsetWidth + 12) * (el.offsetHeight + 12), 0);
@@ -87,7 +95,7 @@ export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECH
         last = time;
         while (accumulated >= STEP) { Engine.update(engine, STEP); accumulated -= STEP; }
         render();
-        if (!drag && bodies.every(({ body }) => body.isSleeping)) { running = false; last = 0; return; }
+        if (!drag && bodies.every(({ body }) => body.isSleeping)) { running = false; last = 0; settled(); return; }
         raf = requestAnimationFrame(tick);
       };
       const wake = () => {
@@ -111,6 +119,7 @@ export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECH
         wake();
       };
       const down = (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
         if (drag || (event.pointerType === "mouse" && event.button !== 0)) return;
         const target = event.target instanceof Element ? event.target.closest(".falling-tech-badge") : null;
         const item = bodies.find(({ el }) => el === target);
@@ -166,7 +175,7 @@ export function FallingTechnologies({ locale, active, technologies = MEDNOW_TECH
     restart();
     motion.addEventListener("change", restart);
     return () => { cancelled = true; resize.disconnect(); motion.removeEventListener("change", restart); dispose(); };
-  }, [active, technologies]);
+  }, [active, technologies, onSettled]);
 
   return (
     <div className="falling-tech">

@@ -47,11 +47,12 @@ test('physics starts after the card opens without an intersection callback', asy
     offsetWidth: 100, offsetHeight: 34,
     style: { removeProperty(name) { delete this[name]; } },
   }));
+  const listeners = new Map();
   const zone = {
     clientWidth: 800, dataset: {},
     style: { removeProperty(name) { delete this[name]; } },
     querySelectorAll: () => elements,
-    addEventListener() {}, removeEventListener() {},
+    addEventListener(name, callback) { listeners.set(name, callback); }, removeEventListener() {},
   };
   const realReact = require('react');
   const runtime = {
@@ -67,11 +68,14 @@ test('physics starts after the card opens without an intersection callback', asy
     cancelAnimationFrame: id => frames.delete(id),
   };
   vm.runInNewContext(compiled, runtime);
-  runtime.exports.FallingTechnologies({ locale: 'ua', active: true });
+  let settled = 0;
+  runtime.exports.FallingTechnologies({ locale: 'ua', active: true, onSettled: () => settled++ });
   const cleanup = effect();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(zone.dataset.physics, 'true');
   assert.equal(zone.style.height, '187px');
+  listeners.get('pointerdown')({ pointerType: 'touch', preventDefault() { assert.fail('touch swipes must remain available for native scrolling'); } });
+  assert.equal(settled, 0, 'opening the card does not report the tiles as settled');
   const before = elements[0].style.transform;
   for (let i = 0; i < 30; i++) {
     const pending = [...frames.values()];
@@ -79,9 +83,25 @@ test('physics starts after the card opens without an intersection callback', asy
     pending.forEach(callback => callback(i * 16.67 + 1));
   }
   assert.notEqual(elements[0].style.transform, before);
+  for (let i = 30; i < 1500 && frames.size; i++) {
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach(callback => callback(i * 16.67 + 1));
+  }
+  assert.equal(settled, 1, 'reports completion once after every tile has settled');
   cleanup();
   assert.equal(frames.size, 0);
   assert.equal(zone.dataset.physics, undefined);
+});
+
+test('mobile opening view crops the top of the pile without blocking vertical touch scrolling', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  const mobile = css.match(/@media \(max-width: 640px\) \{\s*\/\* Keep the bottom[\s\S]*?\n\}/)?.[0];
+  assert.ok(mobile);
+  assert.ok(mobile.includes('height: min(420px, 58dvh)'));
+  assert.ok(mobile.includes('overflow: hidden'));
+  assert.ok(mobile.includes('position: absolute; bottom: 0'));
+  assert.ok(css.includes('touch-action: pan-y pinch-zoom'));
 });
 
 test('other projects render only their own technologies with a matching accessible name', () => {

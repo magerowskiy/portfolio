@@ -514,8 +514,14 @@ body {
 .falling-tech-badge[data-tone="teal"] { background: #124a4b; border-color: #277b7d; color: #b9eeee; }
 .falling-tech-badge[data-tone="amber"] { background: #594019; border-color: #8a672d; color: #ffe1a3; }
 .falling-tech-zone[data-physics] { display: block; padding: 0; }
-.falling-tech-zone[data-physics] .falling-tech-badge { position: absolute; top: 0; left: 0; cursor: grab; touch-action: none; user-select: none; }
+.falling-tech-zone[data-physics] .falling-tech-badge { position: absolute; top: 0; left: 0; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; }
 .falling-tech-zone[data-dragging] .falling-tech-badge { cursor: grabbing; }
+@media (max-width: 640px) {
+  /* Keep the bottom of the pile and the project heading in the opening view. */
+  .falling-tech { height: min(420px, 58dvh); overflow: hidden; }
+  .falling-tech-zone { position: absolute; bottom: 0; left: 0; width: 100%; }
+  .project-reveal-back { overscroll-behavior-y: none; }
+}
 @media (max-width: 600px) {
   .project-reveal-mednow { padding: 0 20px 20px; }
   .project-reveal-mednow::before { margin: 0 -20px; }
