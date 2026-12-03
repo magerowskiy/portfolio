@@ -9,7 +9,7 @@ const filmLogos: Record<string, `/${string}`> = {
   "https://rikki-tikki-tavi.studio": "/folder-art/rikki-tikki-tavi-logo.png",
 };
 
-export function ProjectDetails({ project, locale, active, selectedHref }: { project: Project; locale: "ua" | "en"; active: boolean; selectedHref?: string }) {
+export function ProjectDetails({ project, locale, active, selectedHref, onSettled }: { project: Project; locale: "ua" | "en"; active: boolean; selectedHref?: string; onSettled?: () => void }) {
   const ua = locale === "ua";
   const mednow = project.id === "mednow";
   const icon = mednow ? "/folder-art/mednow-icon.png"
@@ -67,7 +67,7 @@ export function ProjectDetails({ project, locale, active, selectedHref }: { proj
 
   return (
     <div className="mednow-details">
-      <FallingTechnologies locale={locale} active={active} technologies={mednow ? undefined : project.technologies} projectTitle={project.title} />
+      <FallingTechnologies locale={locale} active={active} technologies={mednow ? undefined : project.technologies} projectTitle={project.title} onSettled={onSettled} />
       <header className="mednow-heading">
         {icon ? (
           // eslint-disable-next-line @next/next/no-img-element
